@@ -615,26 +615,26 @@ const scenes = {
     bg: 'arrivee',
     tag: 'Scène 1 · Résidence Ouest',
     blocks: [
-      n(`Léa te fait signe de loin. Petite, débit rapide, capuche relevée, un gobelet dans chaque main. Elle est ta coloc pour au moins un semestre. Deuxième année de médecine. Tu ne l'as jamais vue en vrai — juste trois appels vidéo pour arranger la chambre.`),
+      n(`Léa te fait signe de loin. Petite, débit rapide, capuche relevée, un gobelet dans chaque main. Elle est ta coloc pour au moins un semestre. Deuxième année de médecine. Tu ne l'as jamais vue en vrai : juste trois appels vidéo pour arranger la chambre.`),
       d('Léa', `Alors ! T'es en vie. On m'avait dit que tu prenais l'autoroute, j'imaginais déjà tes cendres sur la bande d'arrêt d'urgence.`, 'sourire'),
       d('Léa', `Tiens. Latte, deux sucres, tu m'as dit. J'ai bonne mémoire ou pas ?`, 'sourire'),
       b(`Elle sourit. Elle attend une vraie réponse.`)
     ],
     choices: [
       {
-        label: `Excellente mémoire. Merci, sincèrement — je crevais.`,
+        label: `Excellente mémoire. Merci, beaucoup.`,
         next: 'ep1_scene1_couloir',
         effects: { stats: { charme: +2 }, flags: { leah_warm: true } }
       },
       {
-        label: `Je suis intolérante au lactose connase !`,
+        label: `Je suis intolérante au lactose...`,
         next: 'ep1_scene1_couloir',
-        effects: { stats: { discipline: +1 }, aff: { leah: -10 } }
+        effects: { aff: { leah: -5 } }
       },
       {
         label: `Je ne prends rien le matin`,
         next: 'ep1_scene1_couloir',
-        effects: { stats: { charme: +1 }, aff: { adrien: +1 }, flags: { leah_teasing: true } }
+        effects: { stats: { charme: +1 }, flags: { leah_teasing: true } }
       }
     ]
   },
@@ -715,17 +715,17 @@ const scenes = {
     ],
     choices: [
       {
-        label: `Je me présente franchement, sourire au clair.`,
+        label: `À l'occasion, faisons plus amplement connaissance !`,
         next: 'ep1_scene1_couloir_reply',
         effects: { stats: { charme: +2 }, flags: { first_encounter_warm: true } }
       },
       {
-        label: `Je réponds poliment, sans en dire plus.`,
+        label: `Au plaisir.`,
         next: 'ep1_scene1_couloir_reply',
         effects: { stats: { sang_froid: +1 } }
       },
       {
-        label: `Je le/la jauge en silence avant de répondre.`,
+        label: `... Au revoir`,
         next: 'ep1_scene1_couloir_reply',
         effects: { stats: { instinct: +2 }, flags: { first_encounter_cold: true } }
       }
@@ -2632,12 +2632,16 @@ function renderTitle() {
     <div class="title-screen fade-in">
       <div class="title-mark">Saison 01 · Épisode 01</div>
       <div class="logo-eye logo-eye-lg" aria-label="Montségur"></div>
-      <div class="title-main">Montségur</div>
-      <div class="title-sub">Le Cercle des Loups</div>
+      <div class="title-main">Les Secrets de Montségur</div>
+      <div class="title-sub">La Dispartion de Camille Mercier</div>
       <div class="title-quote">« Ce qui se passe à Montségur reste à Montségur. C'est une tradition, pas une menace. »</div>
       <div class="title-cta">
         ${hasSave ? `<button class="title-btn primary" onclick="continueGame()">Continuer</button>` : ''}
         <button class="title-btn ${hasSave ? '' : 'primary'}" onclick="newGame()">Nouvelle partie</button>
+      </div>
+      <div class="title-cta">
+        ${hasSave ? `<button class="title-btn primary" onclick="continueGame()">Continuer</button>` : ''}
+        <button class="title-btn ${hasSave ? '' : 'primary'}" onclick="newGame()">Reprendre la partie</button>
       </div>
       <div class="title-warn">Prototype jouable · Épisode 1 · Environ 30 min</div>
     </div>
