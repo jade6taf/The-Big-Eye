@@ -949,6 +949,31 @@
     opacity: 0.92;
   }
 
+  /* === MINI-JEUX D'ENQUÊTE : encart d'indices type "dossier" === */
+  .puzzle-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 4px 0;
+    padding: 16px 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--gold-dim);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    text-align: left;
+    font-style: normal;
+  }
+  .puzzle-clue {
+    font-family: var(--font-ui, var(--serif));
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-dim);
+  }
+  .puzzle-clue strong {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
   /* Choix - juste sous le bandeau, alignés à droite */
   .choices {
     display: flex;
