@@ -1128,6 +1128,141 @@
     border-left: 1px solid var(--border);
   }
 
+  /* ============ HOTSPOTS — sorties cliquables dans le décor ============ */
+  /* La couche épouse exactement la boîte de #scene-bg ; les positions en px sont
+     écrites par layoutHotspots(), qui rejoue le calcul de `background-size: cover`.
+     z-index négatif : les pastilles passent sous le panneau du bas au lieu de le heurter. */
+  #scene-content > .hotspot-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* La cale de grille occupe tout le milieu de l'écran : sans ça elle avale
+     les clics destinés aux pastilles du décor, qui sont sous elle. */
+  #scene-content > .scene-middle {
+    pointer-events: none;
+  }
+  .hotspot {
+    position: absolute;
+    left: -9999px;                    /* hors champ tant que layoutHotspots() n'a pas mesuré */
+    top: -9999px;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    animation: fade-up 0.7s ease both;
+  }
+  .hotspot-dot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    background: rgba(11, 15, 20, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1;
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  /* Anneau qui pulse — signale la zone cliquable sans surcharger le décor */
+  .hotspot-dot::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid var(--gold-dim);
+    animation: hotspot-pulse 2.6s ease-out infinite;
+  }
+  @keyframes hotspot-pulse {
+    0%   { opacity: 0.65; transform: scale(0.85); }
+    70%  { opacity: 0;    transform: scale(1.4); }
+    100% { opacity: 0;    transform: scale(1.4); }
+  }
+  .hotspot:hover .hotspot-dot,
+  .hotspot:focus-visible .hotspot-dot {
+    transform: scale(1.25);
+    background: rgba(11, 15, 20, 0.88);
+    box-shadow: 0 0 18px rgba(224, 188, 110, 0.45);
+  }
+  .hotspot:focus-visible { outline: none; }
+
+  .hotspot-label {
+    font-family: var(--serif);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-align: center;
+    color: #F0E8D4;
+    background: rgba(11, 15, 20, 0.85);
+    border: 1px solid var(--gold-dim);
+    padding: 5px 12px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+  .hotspot:hover .hotspot-label,
+  .hotspot:focus-visible .hotspot-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .hotspot-hint {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 3px;
+  }
+  /* Marqueur des sorties qui cachent une rencontre scénarisée */
+  .hotspot.has-encounter .hotspot-dot { border-color: var(--gold-accent); }
+  .hotspot.has-encounter .hotspot-dot::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold-accent);
+    box-shadow: 0 0 8px var(--gold-accent);
+  }
+
+  /* Liste texte de secours, repliée par défaut sur grand écran */
+  .location-travel-toggle {
+    align-self: flex-start;
+    margin-top: 14px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .location-travel-toggle:hover {
+    border-color: var(--gold-dim);
+    color: var(--gold-accent);
+  }
+  .location-exits.collapsed { display: none; }
+
   /* Écran titre */
   .title-screen {
     height: 100%;
@@ -1293,6 +1428,26 @@
     padding: 12px;
   }
 
+  /* Choix de la coupe — les 3 variantes du visage retenu, toujours sur une ligne */
+  .cut-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  /* Le portrait est cadré sur la chevelure : c'est ce qui distingue les trois coupes */
+  .cut-grid .face-btn img {
+    aspect-ratio: 1 / 1;
+    object-position: center top;
+  }
+  .cut-hint {
+    grid-column: 1 / -1;
+    border: 1px dashed var(--border);
+    color: var(--text-mute);
+    font-size: 12px;
+    text-align: center;
+    padding: 18px 12px;
+  }
+
   /* Style + trait — pleines cartes */
   .style-options {
     display: flex;
@@ -1442,6 +1597,11 @@
     }
     .face-grid {
       grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    }
+    /* Les trois coupes restent côte à côte : c'est une comparaison, pas une liste */
+    .cut-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
   }
 
@@ -1793,6 +1953,18 @@
     .scene-header .scene-tag {
       font-size: 9px;
     }
+
+    /* Hotspots : viser un point au doigt est pénible — on agrandit la cible,
+       on affiche les libellés en permanence, et la liste texte reste dépliée. */
+    .hotspot-dot { width: 34px; height: 34px; font-size: 14px; }
+    .hotspot-label {
+      opacity: 1;
+      transform: none;
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+    .location-travel-toggle { display: none; }
+    .location-exits.collapsed { display: flex; }
   }
 
   .menu-toggle {
